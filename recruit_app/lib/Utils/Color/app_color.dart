@@ -10,6 +10,7 @@ class AppColors {
 
   // Background Colors
   static const Color background = Color(0xFFFDF8F0); // Creamy
+  static const Color inputBackground = Color(0xFFF5F7FA);
   static const Color surface = Colors.white;
 
   // Text Colors
