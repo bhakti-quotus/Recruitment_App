@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:recruit_app/Home/widgets/app_topbar.dart';
+import 'package:recruit_app/Job/screens/job_screen.dart';
+import 'package:recruit_app/SignIn-Up/signup/screen/signUp_screen.dart';
+import 'package:recruit_app/Utils/Color/app_color.dart';
 import 'package:recruit_app/Utils/Fonts/app_fonts.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -7,41 +11,382 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.flutter_dash, size: 100, color: Colors.blue),
-                const SizedBox(height: 24),
-                Text('Welcome', style: AppFontStyles.heading1),
-                const SizedBox(height: 12),
-                Text(
-                  'Welcome to our Flutter application.\nLet\'s get started!',
-                  textAlign: TextAlign.center,
-                  style: AppFontStyles.bodyLarge,
-                ),
-                const SizedBox(height: 40),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // Navigate to the next screen
-                    },
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+        right: false,
+        child: Padding(
+          padding: const EdgeInsets.only(
+            top: 10,
+            bottom: 12,
+            left: 40,
+            right: 0,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppBarWidget(
+                onHomeTap: () => _handleHomeTap(),
+                onJobsTap: () => _handleJobsTap(context), // Pass context
+                onCompaniesTap: () => _handleCompaniesTap(),
+                onAboutTap: () => _handleAboutTap(),
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      flex: 6,
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Connecting talented people\nwith the right opportunities.',
+                              style: AppFontStyles.heading1.copyWith(
+                                height: 1.25,
+                                fontSize: 24,
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            SizedBox(
+                              width: double.infinity,
+                              height: 48,
+                              child: ElevatedButton(
+                                onPressed: () {
+                                  // TODO: Google sign-in
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.button,
+                                  foregroundColor: AppColors.buttonText,
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      width: 30,
+                                      height: 30,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.surface,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: Image.asset(
+                                        'assets/icons/google.png',
+                                        width: 20,
+                                        height: 20,
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Flexible(
+                                      child: Text(
+                                        'Continue with Google',
+                                        style: AppFontStyles.button.copyWith(
+                                          fontSize: 14,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            SizedBox(
+                              width: double.infinity,
+                              height: 48,
+                              child: OutlinedButton(
+                                onPressed: () {
+                                  // TODO: Microsoft sign-in
+                                },
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppColors.textPrimary,
+                                  side: const BorderSide(
+                                    color: AppColors.border,
+                                    width: 1.4,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      width: 30,
+                                      height: 30,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.surface,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: Image.asset(
+                                        'assets/icons/microsoft.png',
+                                        width: 25,
+                                        height: 25,
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Flexible(
+                                      child: Text(
+                                        'Continue with Microsoft',
+                                        style: AppFontStyles.button.copyWith(
+                                          color: AppColors.textPrimary,
+                                          fontSize: 14,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            SizedBox(
+                              width: double.infinity,
+                              height: 48,
+                              child: OutlinedButton(
+                                onPressed: () {
+                                  // TODO: Email sign-in
+                                  _showEmailSignInDialog(context);
+                                },
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppColors.textPrimary,
+                                  side: const BorderSide(
+                                    color: AppColors.border,
+                                    width: 1.4,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                ),
+                                child: Text(
+                                  'Sign in with email',
+                                  style: AppFontStyles.button.copyWith(
+                                    color: AppColors.textPrimary,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            Text.rich(
+                              TextSpan(
+                                style: AppFontStyles.caption,
+                                children: [
+                                  const TextSpan(
+                                    text:
+                                        'By clicking Continue to join or sign in, '
+                                        'you agree to RecruitApp\'s ',
+                                  ),
+                                  TextSpan(
+                                    text: 'User Agreement',
+                                    style: AppFontStyles.caption.copyWith(
+                                      color: AppColors.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const TextSpan(text: ', '),
+                                  TextSpan(
+                                    text: 'Privacy Policy',
+                                    style: AppFontStyles.caption.copyWith(
+                                      color: AppColors.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const TextSpan(text: ', and '),
+                                  TextSpan(
+                                    text: 'Cookie Policy',
+                                    style: AppFontStyles.caption.copyWith(
+                                      color: AppColors.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const TextSpan(text: '.'),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            // Join now with navigation
+                            InkWell(
+                              onTap: () {
+                                _navigateToSignup(context);
+                              },
+                              borderRadius: BorderRadius.circular(4),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
+                                  horizontal: 2,
+                                ),
+                                child: Text.rich(
+                                  TextSpan(
+                                    style: AppFontStyles.bodyMedium,
+                                    children: [
+                                      const TextSpan(
+                                        text: 'New to RecruitApp? ',
+                                      ),
+                                      TextSpan(
+                                        text: 'Join now',
+                                        style: AppFontStyles.bodyMedium
+                                            .copyWith(
+                                              color: AppColors.primary,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    child: Text('Get Started', style: AppFontStyles.button),
-                  ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      flex: 7,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          return Container(
+                            width: double.infinity,
+                            height: double.infinity,
+                            child: Image.asset(
+                              'assets/images/welcome02.png',
+                              height: 320,
+                              width: double.infinity,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
+    );
+  }
+
+  static void _handleHomeTap() {
+    print('Home tapped');
+  }
+
+  static void _handleJobsTap(BuildContext context) {
+    // Navigate to JobsScreen
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const JobScreenPage()),
+    );
+  }
+
+  static void _handleCompaniesTap() {
+    print('Companies tapped');
+  }
+
+  static void _handleAboutTap() {
+    print('About tapped');
+  }
+
+  static void _navigateToSignup(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const SignupScreen()),
+    );
+  }
+
+  void _showEmailSignInDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Sign In', style: AppFontStyles.heading2),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                decoration: InputDecoration(
+                  labelText: 'Email',
+                  labelStyle: AppFontStyles.bodyMedium,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  prefixIcon: const Icon(Icons.email_outlined),
+                ),
+                keyboardType: TextInputType.emailAddress,
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                decoration: InputDecoration(
+                  labelText: 'Password',
+                  labelStyle: AppFontStyles.bodyMedium,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  prefixIcon: const Icon(Icons.lock_outlined),
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.visibility_outlined),
+                    onPressed: () {
+                      // Toggle password visibility
+                    },
+                  ),
+                ),
+                obscureText: true,
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () {
+                    // TODO: Forgot password
+                  },
+                  child: Text(
+                    'Forgot password?',
+                    style: AppFontStyles.caption.copyWith(
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text('Cancel', style: AppFontStyles.bodyMedium),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                // TODO: Handle sign in
+                _handleJobsTap(context); // Navigate to JobsScreen after sign in
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                'Sign In',
+                style: AppFontStyles.button.copyWith(
+                  color: AppColors.textLight,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
