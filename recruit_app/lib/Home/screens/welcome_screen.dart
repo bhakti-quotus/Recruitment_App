@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:recruit_app/Home/widgets/app_topbar.dart';
+import 'package:recruit_app/Job/screens/job_screen.dart';
 import 'package:recruit_app/SignIn-Up/signup/screen/signUp_screen.dart';
 import 'package:recruit_app/Utils/Color/app_color.dart';
 import 'package:recruit_app/Utils/Fonts/app_fonts.dart';
@@ -23,11 +24,11 @@ class WelcomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const AppBarWidget(
-                onHomeTap: _handleHomeTap,
-                onJobsTap: _handleJobsTap,
-                onCompaniesTap: _handleCompaniesTap,
-                onAboutTap: _handleAboutTap,
+              AppBarWidget(
+                onHomeTap: () => _handleHomeTap(),
+                onJobsTap: () => _handleJobsTap(context), // Pass context
+                onCompaniesTap: () => _handleCompaniesTap(),
+                onAboutTap: () => _handleAboutTap(),
               ),
               const SizedBox(height: 16),
               Expanded(
@@ -154,6 +155,7 @@ class WelcomeScreen extends StatelessWidget {
                               child: OutlinedButton(
                                 onPressed: () {
                                   // TODO: Email sign-in
+                                  _showEmailSignInDialog(context);
                                 },
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: AppColors.textPrimary,
@@ -278,8 +280,12 @@ class WelcomeScreen extends StatelessWidget {
     print('Home tapped');
   }
 
-  static void _handleJobsTap() {
-    print('Jobs tapped');
+  static void _handleJobsTap(BuildContext context) {
+    // Navigate to JobsScreen
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const JobScreenPage()),
+    );
   }
 
   static void _handleCompaniesTap() {
@@ -294,6 +300,93 @@ class WelcomeScreen extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const SignupScreen()),
+    );
+  }
+
+  void _showEmailSignInDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Sign In', style: AppFontStyles.heading2),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                decoration: InputDecoration(
+                  labelText: 'Email',
+                  labelStyle: AppFontStyles.bodyMedium,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  prefixIcon: const Icon(Icons.email_outlined),
+                ),
+                keyboardType: TextInputType.emailAddress,
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                decoration: InputDecoration(
+                  labelText: 'Password',
+                  labelStyle: AppFontStyles.bodyMedium,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  prefixIcon: const Icon(Icons.lock_outlined),
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.visibility_outlined),
+                    onPressed: () {
+                      // Toggle password visibility
+                    },
+                  ),
+                ),
+                obscureText: true,
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () {
+                    // TODO: Forgot password
+                  },
+                  child: Text(
+                    'Forgot password?',
+                    style: AppFontStyles.caption.copyWith(
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text('Cancel', style: AppFontStyles.bodyMedium),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                // TODO: Handle sign in
+                _handleJobsTap(context); // Navigate to JobsScreen after sign in
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                'Sign In',
+                style: AppFontStyles.button.copyWith(
+                  color: AppColors.textLight,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
