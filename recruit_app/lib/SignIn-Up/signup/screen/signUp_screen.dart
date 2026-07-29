@@ -1,5 +1,8 @@
+// lib/SignIn-Up/signup/screen/signUp_screen.dart
 import 'package:flutter/material.dart';
+import 'package:recruit_app/Home/screens/home_screen.dart';
 import 'package:recruit_app/Home/widgets/logo_widget.dart';
+import 'package:recruit_app/SignIn-Up/controller/authController.dart';
 import 'package:recruit_app/Utils/Color/app_color.dart';
 import 'package:recruit_app/Utils/Fonts/app_fonts.dart';
 import 'signup_name_step.dart';
@@ -29,6 +32,7 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _isLoading = false;
   int _currentStep = 0;
   final int _totalSteps = 4;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -44,37 +48,81 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
-  void _handleNextStep() {
+  Future<void> _handleNextStep() async {
+    setState(() {
+      _errorMessage = null;
+    });
+
     // Validate current step
     switch (_currentStep) {
       case 0: // Email & Password
         if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
-          _showError('Please fill in all fields');
+          setState(() => _errorMessage = 'Please fill in all fields');
           return;
         }
         if (_passwordController.text.length < 8) {
-          _showError('Password must be at least 8 characters');
+          setState(
+            () => _errorMessage = 'Password must be at least 8 characters',
+          );
           return;
         }
-        break;
-      case 1: // Name (This step now shows the progress)
+        if (!_emailController.text.contains('@')) {
+          setState(() => _errorMessage = 'Please enter a valid email address');
+          return;
+        }
+
+        // Attempt registration with email and password
+        setState(() => _isLoading = true);
+
+        final response = await AuthController.register(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+          name:
+              _firstNameController.text.trim() +
+              ' ' +
+              _lastNameController.text.trim(),
+        );
+
+        setState(() => _isLoading = false);
+
+        if (response.success) {
+          // Registration successful - move to next step
+          if (_currentStep < _totalSteps - 1) {
+            setState(() {
+              _currentStep++;
+            });
+          } else {
+            _navigateToHome();
+          }
+        } else {
+          setState(
+            () => _errorMessage = response.error ?? 'Registration failed',
+          );
+        }
+        return;
+
+      case 1: // Name
         if (_firstNameController.text.isEmpty ||
             _lastNameController.text.isEmpty) {
-          _showError('Please enter your full name');
+          setState(() => _errorMessage = 'Please enter your full name');
           return;
         }
         break;
+
       case 2: // Location
         if (_locationController.text.isEmpty || _cityController.text.isEmpty) {
-          _showError('Please enter your location details');
+          setState(() => _errorMessage = 'Please enter your location details');
           return;
         }
         break;
+
       case 3: // Professional
         if (_titleController.text.isEmpty ||
             _companyController.text.isEmpty ||
             _industryController.text.isEmpty) {
-          _showError('Please fill in all professional details');
+          setState(
+            () => _errorMessage = 'Please fill in all professional details',
+          );
           return;
         }
         break;
@@ -83,46 +131,68 @@ class _SignupScreenState extends State<SignupScreen> {
     if (_currentStep < _totalSteps - 1) {
       setState(() {
         _currentStep++;
+        _errorMessage = null;
       });
     } else {
-      _completeSignup();
+      await _completeProfileSetup();
     }
   }
 
-  void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: Colors.red),
+  Future<void> _completeProfileSetup() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      // Update profile with additional details
+      final response = await AuthController.updateProfile(
+        firstName: _firstNameController.text.trim(),
+        lastName: _lastNameController.text.trim(),
+        location: _locationController.text.trim(),
+        city: _cityController.text.trim(),
+        title: _titleController.text.trim(),
+        company: _companyController.text.trim(),
+        industry: _industryController.text.trim(),
+      );
+
+      if (mounted) {
+        setState(() => _isLoading = false);
+
+        if (response.success) {
+          _navigateToHome();
+        } else {
+          setState(
+            () => _errorMessage = response.error ?? 'Failed to update profile',
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = 'Failed to complete profile setup';
+        });
+      }
+    }
+  }
+
+  void _navigateToHome() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const HomeScreen()),
     );
   }
 
-  void _completeSignup() {
-    setState(() {
-      _isLoading = true;
-    });
-
-    // Simulate API call
-    Future.delayed(const Duration(seconds: 2), () {
-      setState(() {
-        _isLoading = false;
-      });
-
-      // Show success and navigate
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Account created successfully! Welcome to RecruitApp! 🎉',
-          ),
-          backgroundColor: Colors.green,
-        ),
-      );
-
-      // Navigate to home or dashboard
-      Navigator.pushReplacementNamed(context, '/home');
-    });
-  }
-
   void _handleBack() {
-    Navigator.pop(context);
+    if (_currentStep > 0) {
+      setState(() {
+        _currentStep--;
+        _errorMessage = null;
+      });
+    } else {
+      Navigator.pop(context);
+    }
   }
 
   Widget _buildCurrentStep() {
@@ -134,12 +204,14 @@ class _SignupScreenState extends State<SignupScreen> {
           firstNameController: _firstNameController,
           lastNameController: _lastNameController,
           onContinue: _handleNextStep,
+          onBack: _handleBack,
         );
       case 2:
         return SignupLocationStep(
           locationController: _locationController,
           cityController: _cityController,
           onContinue: _handleNextStep,
+          onBack: _handleBack,
         );
       case 3:
         return SignupProfessionalStep(
@@ -147,6 +219,7 @@ class _SignupScreenState extends State<SignupScreen> {
           companyController: _companyController,
           industryController: _industryController,
           onComplete: _handleNextStep,
+          onBack: _handleBack,
         );
       default:
         return const SizedBox();
@@ -172,6 +245,32 @@ class _SignupScreenState extends State<SignupScreen> {
             fontSize: 16,
           ),
         ),
+
+        // Error message if any
+        if (_errorMessage != null) ...[
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.red.shade50,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.red.shade200),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.error_outline, color: Colors.red.shade700, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _errorMessage!,
+                    style: TextStyle(color: Colors.red.shade700, fontSize: 14),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+
         const SizedBox(height: 32),
 
         // Email Field
@@ -317,7 +416,7 @@ class _SignupScreenState extends State<SignupScreen> {
           width: double.infinity,
           height: 52,
           child: ElevatedButton(
-            onPressed: _handleNextStep,
+            onPressed: _isLoading ? null : _handleNextStep,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.button,
               foregroundColor: AppColors.buttonText,
@@ -327,13 +426,22 @@ class _SignupScreenState extends State<SignupScreen> {
               ),
               minimumSize: const Size(double.infinity, 52),
             ),
-            child: Text(
-              'Agree & Join',
-              style: AppFontStyles.button.copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            child: _isLoading
+                ? const SizedBox(
+                    height: 24,
+                    width: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  )
+                : Text(
+                    'Agree & Join',
+                    style: AppFontStyles.button.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
           ),
         ),
         const SizedBox(height: 20),
@@ -507,18 +615,16 @@ class _SignupScreenState extends State<SignupScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Logo only - no tabs
               const LogoWidget(),
               const SizedBox(height: 32),
 
-              // Main content - centered signup form
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Container(
                       constraints: const BoxConstraints(maxWidth: 480),
-                      child: _isLoading
+                      child: _isLoading && _currentStep == 0
                           ? const Center(
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,

@@ -18,7 +18,6 @@ class SignupProgress extends StatelessWidget {
       children: List.generate(totalSteps, (index) {
         final isCompleted = index < currentStep;
         final isActive = index == currentStep;
-        final isUpcoming = index > currentStep;
 
         return Expanded(
           child: Row(

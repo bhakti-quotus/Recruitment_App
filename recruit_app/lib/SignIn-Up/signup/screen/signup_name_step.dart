@@ -1,3 +1,4 @@
+// lib/SignIn-Up/signup/screen/signup_name_step.dart
 import 'package:flutter/material.dart';
 import 'package:recruit_app/Utils/Color/app_color.dart';
 import 'package:recruit_app/Utils/Fonts/app_fonts.dart';
@@ -7,12 +8,14 @@ class SignupNameStep extends StatelessWidget {
   final TextEditingController firstNameController;
   final TextEditingController lastNameController;
   final VoidCallback onContinue;
+  final VoidCallback onBack; // Added this parameter
 
   const SignupNameStep({
     super.key,
     required this.firstNameController,
     required this.lastNameController,
     required this.onContinue,
+    required this.onBack, // Made required
   });
 
   @override
@@ -20,13 +23,20 @@ class SignupNameStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Progress Indicator (only shown on name step)
+        // Back button
+        IconButton(
+          onPressed: onBack,
+          icon: const Icon(Icons.arrow_back),
+          padding: EdgeInsets.zero,
+          alignment: Alignment.centerLeft,
+          constraints: const BoxConstraints(),
+        ),
+        const SizedBox(height: 8),
+
+        // Progress Indicator
         Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
-          child: SignupProgress(
-            currentStep: 1, // This is step 2 (index 1)
-            totalSteps: 4,
-          ),
+          child: SignupProgress(currentStep: 1, totalSteps: 4),
         ),
         const SizedBox(height: 24),
 

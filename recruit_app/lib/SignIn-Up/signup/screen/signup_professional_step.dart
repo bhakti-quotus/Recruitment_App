@@ -1,3 +1,4 @@
+// lib/SignIn-Up/signup/screen/signup_professional_step.dart
 import 'package:flutter/material.dart';
 import 'package:recruit_app/Utils/Color/app_color.dart';
 import 'package:recruit_app/Utils/Fonts/app_fonts.dart';
@@ -7,6 +8,7 @@ class SignupProfessionalStep extends StatelessWidget {
   final TextEditingController companyController;
   final TextEditingController industryController;
   final VoidCallback onComplete;
+  final VoidCallback onBack; // Added this parameter
 
   const SignupProfessionalStep({
     super.key,
@@ -14,6 +16,7 @@ class SignupProfessionalStep extends StatelessWidget {
     required this.companyController,
     required this.industryController,
     required this.onComplete,
+    required this.onBack, // Made required
   });
 
   @override
@@ -21,6 +24,16 @@ class SignupProfessionalStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Back button
+        IconButton(
+          onPressed: onBack,
+          icon: const Icon(Icons.arrow_back),
+          padding: EdgeInsets.zero,
+          alignment: Alignment.centerLeft,
+          constraints: const BoxConstraints(),
+        ),
+        const SizedBox(height: 8),
+
         Text(
           'Professional Details',
           style: AppFontStyles.heading1.copyWith(

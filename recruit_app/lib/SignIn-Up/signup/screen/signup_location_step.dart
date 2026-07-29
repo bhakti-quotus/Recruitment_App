@@ -1,3 +1,4 @@
+// lib/SignIn-Up/signup/screen/signup_location_step.dart
 import 'package:flutter/material.dart';
 import 'package:recruit_app/Utils/Color/app_color.dart';
 import 'package:recruit_app/Utils/Fonts/app_fonts.dart';
@@ -6,12 +7,14 @@ class SignupLocationStep extends StatelessWidget {
   final TextEditingController locationController;
   final TextEditingController cityController;
   final VoidCallback onContinue;
+  final VoidCallback onBack; // Added this parameter
 
   const SignupLocationStep({
     super.key,
     required this.locationController,
     required this.cityController,
     required this.onContinue,
+    required this.onBack, // Made required
   });
 
   @override
@@ -19,6 +22,16 @@ class SignupLocationStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Back button
+        IconButton(
+          onPressed: onBack,
+          icon: const Icon(Icons.arrow_back),
+          padding: EdgeInsets.zero,
+          alignment: Alignment.centerLeft,
+          constraints: const BoxConstraints(),
+        ),
+        const SizedBox(height: 8),
+
         Text(
           'Where are you based?',
           style: AppFontStyles.heading1.copyWith(

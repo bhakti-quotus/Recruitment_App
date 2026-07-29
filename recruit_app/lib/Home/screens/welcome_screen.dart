@@ -1,12 +1,70 @@
+// lib/Home/Screens/welcome_screen.dart
 import 'package:flutter/material.dart';
+import 'package:recruit_app/Home/screens/home_screen.dart';
 import 'package:recruit_app/Home/widgets/app_topbar.dart';
-import 'package:recruit_app/Job/screens/job_screen.dart';
+import 'package:recruit_app/SignIn-Up/controller/authController.dart';
 import 'package:recruit_app/SignIn-Up/signup/screen/signUp_screen.dart';
 import 'package:recruit_app/Utils/Color/app_color.dart';
 import 'package:recruit_app/Utils/Fonts/app_fonts.dart';
 
-class WelcomeScreen extends StatelessWidget {
+class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
+
+  @override
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends State<WelcomeScreen> {
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  bool _obscurePassword = true;
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleSignIn() async {
+    if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter email and password'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    final response = await AuthController.login(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
+
+    setState(() => _isLoading = false);
+
+    if (response.success) {
+      // Navigate to home
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const HomeScreen()),
+      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(response.message)));
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(response.error ?? 'Login failed'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +84,7 @@ class WelcomeScreen extends StatelessWidget {
             children: [
               AppBarWidget(
                 onHomeTap: () => _handleHomeTap(),
-                onJobsTap: () => _handleJobsTap(context), // Pass context
+                onJobsTap: () => _handleJobsTap(context),
                 onCompaniesTap: () => _handleCompaniesTap(),
                 onAboutTap: () => _handleAboutTap(),
               ),
@@ -50,6 +108,8 @@ class WelcomeScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 24),
+
+                            // Google Sign-in
                             SizedBox(
                               width: double.infinity,
                               height: 48,
@@ -98,6 +158,8 @@ class WelcomeScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 10),
+
+                            // Microsoft Sign-in
                             SizedBox(
                               width: double.infinity,
                               height: 48,
@@ -149,12 +211,13 @@ class WelcomeScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 10),
+
+                            // Email Sign-in Button
                             SizedBox(
                               width: double.infinity,
                               height: 48,
                               child: OutlinedButton(
                                 onPressed: () {
-                                  // TODO: Email sign-in
                                   _showEmailSignInDialog(context);
                                 },
                                 style: OutlinedButton.styleFrom(
@@ -177,6 +240,8 @@ class WelcomeScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 18),
+
+                            // Terms
                             Text.rich(
                               TextSpan(
                                 style: AppFontStyles.caption,
@@ -214,7 +279,8 @@ class WelcomeScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 16),
-                            // Join now with navigation
+
+                            // Join now
                             InkWell(
                               onTap: () {
                                 _navigateToSignup(context);
@@ -276,15 +342,115 @@ class WelcomeScreen extends StatelessWidget {
     );
   }
 
+  void _showEmailSignInDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (BuildContext context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: Text('Sign In', style: AppFontStyles.heading2),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: _emailController,
+                    decoration: InputDecoration(
+                      labelText: 'Email',
+                      labelStyle: AppFontStyles.bodyMedium,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      prefixIcon: const Icon(Icons.email_outlined),
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _passwordController,
+                    decoration: InputDecoration(
+                      labelText: 'Password',
+                      labelStyle: AppFontStyles.bodyMedium,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      prefixIcon: const Icon(Icons.lock_outlined),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            _obscurePassword = !_obscurePassword;
+                          });
+                        },
+                      ),
+                    ),
+                    obscureText: _obscurePassword,
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () {
+                        // TODO: Forgot password
+                      },
+                      child: Text(
+                        'Forgot password?',
+                        style: AppFontStyles.caption.copyWith(
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (_isLoading)
+                    const Padding(
+                      padding: EdgeInsets.all(16.0),
+                      child: CircularProgressIndicator(),
+                    ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: Text('Cancel', style: AppFontStyles.bodyMedium),
+                ),
+                ElevatedButton(
+                  onPressed: _isLoading ? null : _handleSignIn,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: Text(
+                    'Sign In',
+                    style: AppFontStyles.button.copyWith(
+                      color: AppColors.textLight,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
   static void _handleHomeTap() {
     print('Home tapped');
   }
 
   static void _handleJobsTap(BuildContext context) {
-    // Navigate to JobsScreen
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const JobScreenPage()),
+      MaterialPageRoute(builder: (context) => const HomeScreen()),
     );
   }
 
@@ -300,93 +466,6 @@ class WelcomeScreen extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const SignupScreen()),
-    );
-  }
-
-  void _showEmailSignInDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text('Sign In', style: AppFontStyles.heading2),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                decoration: InputDecoration(
-                  labelText: 'Email',
-                  labelStyle: AppFontStyles.bodyMedium,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  prefixIcon: const Icon(Icons.email_outlined),
-                ),
-                keyboardType: TextInputType.emailAddress,
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                decoration: InputDecoration(
-                  labelText: 'Password',
-                  labelStyle: AppFontStyles.bodyMedium,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  prefixIcon: const Icon(Icons.lock_outlined),
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.visibility_outlined),
-                    onPressed: () {
-                      // Toggle password visibility
-                    },
-                  ),
-                ),
-                obscureText: true,
-              ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () {
-                    // TODO: Forgot password
-                  },
-                  child: Text(
-                    'Forgot password?',
-                    style: AppFontStyles.caption.copyWith(
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: Text('Cancel', style: AppFontStyles.bodyMedium),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                // TODO: Handle sign in
-                _handleJobsTap(context); // Navigate to JobsScreen after sign in
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Text(
-                'Sign In',
-                style: AppFontStyles.button.copyWith(
-                  color: AppColors.textLight,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 }
