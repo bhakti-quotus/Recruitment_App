@@ -18,6 +18,32 @@ const REQUIRED_FIELDS = [
   'openings',
 ];
 
+// Add experience level to the job creation
+router.post('/', authenticate, authorizeRoles(RECRUITING_ROLES), async (req, res) => {
+  try {
+    const validationError = validateJobPayload(req.body);
+    if (validationError) {
+      return res.status(400).json({ error: validationError });
+    }
+
+    const job = await Job.create({
+      ...req.body,
+      experienceLevel: req.body.experienceLevel, // Add this field
+      postedBy: req.user.id,
+      postedByRole: req.user.role,
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Job posted successfully',
+      data: { job },
+    });
+  } catch (error) {
+    console.error('Create job error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 function validateJobPayload(body) {
   const missing = REQUIRED_FIELDS.filter((field) => {
     const value = body[field];
@@ -41,35 +67,32 @@ function validateJobPayload(body) {
   return null;
 }
 
-// Create a job posting (protected, role-gated)
-router.post('/', authenticate, authorizeRoles(RECRUITING_ROLES), async (req, res) => {
-  try {
-    const validationError = validateJobPayload(req.body);
-    if (validationError) {
-      return res.status(400).json({ error: validationError });
-    }
+// List open jobs with optional filters (public)
 
-    const job = await Job.create({
-      ...req.body,
-      postedBy: req.user.id,
-      postedByRole: req.user.role,
-    });
-
-    res.status(201).json({
-      success: true,
-      message: 'Job posted successfully',
-      data: { job },
-    });
-  } catch (error) {
-    console.error('Create job error:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-});
-
-// List open jobs (public)
 router.get('/', async (req, res) => {
   try {
-    const jobs = await Job.findAll();
+    // Log all query parameters
+
+    console.log('📥 Full query params:', req.query);
+    console.log('📥 Salary param:', req.query.salary_range);
+
+
+    // Extract filter parameters from query string
+    const filters = {
+      employmentType: req.query.employment_type,
+      experienceLevel: req.query.experience_level,
+      location: req.query.location,  // NEW
+      workplaceType: req.query.workplace_type,  // NEW
+      salaryRange: req.query.salary_range,
+      search: req.query.search,
+    };
+    
+    console.log('🔍 Filters being passed to model:', filters);
+
+    
+    const jobs = await Job.findAll({ filters });
+    console.log(`✅ Found ${jobs.length} jobs with filters`);
+
     res.json({ success: true, data: { jobs } });
   } catch (error) {
     console.error('List jobs error:', error);
