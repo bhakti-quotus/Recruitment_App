@@ -2,9 +2,9 @@
 import 'package:hive/hive.dart';
 import 'user_model.dart';
 
-part 'auth_data.g.dart'; // This line is crucial!
+part 'auth_data.g.dart';
 
-@HiveType(typeId: 1)
+@HiveType(typeId: 4)
 class AuthData {
   @HiveField(0)
   final User user;
@@ -15,6 +15,13 @@ class AuthData {
   AuthData({required this.user, required this.token});
 
   factory AuthData.fromJson(Map<String, dynamic> json) {
-    return AuthData(user: User.fromJson(json['user']), token: json['token']);
+    return AuthData(
+      user: User.fromJson(json['user']),
+      token: json['token'] ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {'user': user.toJson(), 'token': token};
   }
 }

@@ -8,6 +8,7 @@ import 'package:recruit_app/Utils/Fonts/app_fonts.dart';
 import 'signup_name_step.dart';
 import 'signup_location_step.dart';
 import 'signup_professional_step.dart';
+import 'signup_profile_step.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -27,11 +28,16 @@ class _SignupScreenState extends State<SignupScreen> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _companyController = TextEditingController();
   final TextEditingController _industryController = TextEditingController();
+  final TextEditingController _nicknameController = TextEditingController();
+  final TextEditingController _pronounsController = TextEditingController();
+  final TextEditingController _headlineController = TextEditingController();
+  final TextEditingController _companyTagController = TextEditingController();
+  final TextEditingController _githubUrlController = TextEditingController();
 
   bool _obscurePassword = true;
   bool _isLoading = false;
   int _currentStep = 0;
-  final int _totalSteps = 4;
+  final int _totalSteps = 5; // Changed to 5 steps
   String? _errorMessage;
 
   @override
@@ -45,6 +51,11 @@ class _SignupScreenState extends State<SignupScreen> {
     _titleController.dispose();
     _companyController.dispose();
     _industryController.dispose();
+    _nicknameController.dispose();
+    _pronounsController.dispose();
+    _headlineController.dispose();
+    _companyTagController.dispose();
+    _githubUrlController.dispose();
     super.dispose();
   }
 
@@ -81,6 +92,8 @@ class _SignupScreenState extends State<SignupScreen> {
               _firstNameController.text.trim() +
               ' ' +
               _lastNameController.text.trim(),
+          firstName: _firstNameController.text.trim(),
+          lastName: _lastNameController.text.trim(),
         );
 
         setState(() => _isLoading = false);
@@ -91,8 +104,6 @@ class _SignupScreenState extends State<SignupScreen> {
             setState(() {
               _currentStep++;
             });
-          } else {
-            _navigateToHome();
           }
         } else {
           setState(
@@ -145,15 +156,40 @@ class _SignupScreenState extends State<SignupScreen> {
     });
 
     try {
-      // Update profile with additional details
-      final response = await AuthController.updateProfile(
+      // Update profile with ALL details
+      final response = await AuthController.updateCompleteProfile(
         firstName: _firstNameController.text.trim(),
         lastName: _lastNameController.text.trim(),
-        location: _locationController.text.trim(),
-        city: _cityController.text.trim(),
-        title: _titleController.text.trim(),
-        company: _companyController.text.trim(),
-        industry: _industryController.text.trim(),
+        nickname: _nicknameController.text.trim().isNotEmpty
+            ? _nicknameController.text.trim()
+            : null,
+        pronouns: _pronounsController.text.trim().isNotEmpty
+            ? _pronounsController.text.trim()
+            : null,
+        headline: _headlineController.text.trim().isNotEmpty
+            ? _headlineController.text.trim()
+            : null,
+        company: _companyController.text.trim().isNotEmpty
+            ? _companyController.text.trim()
+            : null,
+        companyTag: _companyTagController.text.trim().isNotEmpty
+            ? _companyTagController.text.trim()
+            : null,
+        location: _locationController.text.trim().isNotEmpty
+            ? _locationController.text.trim()
+            : null,
+        city: _cityController.text.trim().isNotEmpty
+            ? _cityController.text.trim()
+            : null,
+        title: _titleController.text.trim().isNotEmpty
+            ? _titleController.text.trim()
+            : null,
+        industry: _industryController.text.trim().isNotEmpty
+            ? _industryController.text.trim()
+            : null,
+        githubUrl: _githubUrlController.text.trim().isNotEmpty
+            ? _githubUrlController.text.trim()
+            : null,
       );
 
       if (mounted) {
@@ -162,9 +198,15 @@ class _SignupScreenState extends State<SignupScreen> {
         if (response.success) {
           _navigateToHome();
         } else {
-          setState(
-            () => _errorMessage = response.error ?? 'Failed to update profile',
-          );
+          // Even if update fails, navigate to home if user is authenticated
+          if (AuthController.getToken() != null) {
+            _navigateToHome();
+          } else {
+            setState(
+              () =>
+                  _errorMessage = response.error ?? 'Failed to update profile',
+            );
+          }
         }
       }
     } catch (e) {
@@ -173,6 +215,59 @@ class _SignupScreenState extends State<SignupScreen> {
           _isLoading = false;
           _errorMessage = 'Failed to complete profile setup';
         });
+        // Navigate to home anyway if user is authenticated
+        if (AuthController.getToken() != null) {
+          _navigateToHome();
+        }
+      }
+    }
+  }
+
+  void _handleSkip() async {
+    setState(() => _isLoading = true);
+
+    try {
+      // Even on skip, save the basic profile data we have
+      final response = await AuthController.updateCompleteProfile(
+        firstName: _firstNameController.text.trim(),
+        lastName: _lastNameController.text.trim(),
+        location: _locationController.text.trim().isNotEmpty
+            ? _locationController.text.trim()
+            : null,
+        city: _cityController.text.trim().isNotEmpty
+            ? _cityController.text.trim()
+            : null,
+        title: _titleController.text.trim().isNotEmpty
+            ? _titleController.text.trim()
+            : null,
+        company: _companyController.text.trim().isNotEmpty
+            ? _companyController.text.trim()
+            : null,
+        industry: _industryController.text.trim().isNotEmpty
+            ? _industryController.text.trim()
+            : null,
+      );
+
+      if (mounted) {
+        setState(() => _isLoading = false);
+        if (response.success) {
+          _navigateToHome();
+        } else {
+          // Even if update fails, navigate to home if user is authenticated
+          if (AuthController.getToken() != null) {
+            _navigateToHome();
+          } else {
+            setState(() => _errorMessage = 'Failed to save profile data');
+          }
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        // Navigate to home anyway if user is authenticated
+        if (AuthController.getToken() != null) {
+          _navigateToHome();
+        }
       }
     }
   }
@@ -220,6 +315,21 @@ class _SignupScreenState extends State<SignupScreen> {
           industryController: _industryController,
           onComplete: _handleNextStep,
           onBack: _handleBack,
+        );
+      case 4:
+        return SignupProfileStep(
+          nicknameController: _nicknameController,
+          pronounsController: _pronounsController,
+          headlineController: _headlineController,
+          companyController: _companyController,
+          companyTagController: _companyTagController,
+          locationController: _locationController,
+          cityController: _cityController,
+          titleController: _titleController,
+          industryController: _industryController,
+          githubUrlController: _githubUrlController,
+          onSkip: _handleSkip,
+          onComplete: _completeProfileSetup,
         );
       default:
         return const SizedBox();

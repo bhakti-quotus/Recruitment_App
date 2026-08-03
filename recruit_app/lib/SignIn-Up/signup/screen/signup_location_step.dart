@@ -2,19 +2,20 @@
 import 'package:flutter/material.dart';
 import 'package:recruit_app/Utils/Color/app_color.dart';
 import 'package:recruit_app/Utils/Fonts/app_fonts.dart';
+import 'signup_progress.dart';
 
 class SignupLocationStep extends StatelessWidget {
   final TextEditingController locationController;
   final TextEditingController cityController;
   final VoidCallback onContinue;
-  final VoidCallback onBack; // Added this parameter
+  final VoidCallback onBack;
 
   const SignupLocationStep({
     super.key,
     required this.locationController,
     required this.cityController,
     required this.onContinue,
-    required this.onBack, // Made required
+    required this.onBack,
   });
 
   @override
@@ -31,6 +32,13 @@ class SignupLocationStep extends StatelessWidget {
           constraints: const BoxConstraints(),
         ),
         const SizedBox(height: 8),
+
+        // Progress Indicator
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: SignupProgress(currentStep: 2, totalSteps: 5),
+        ),
+        const SizedBox(height: 24),
 
         Text(
           'Where are you based?',

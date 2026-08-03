@@ -8,14 +8,14 @@ class SignupNameStep extends StatelessWidget {
   final TextEditingController firstNameController;
   final TextEditingController lastNameController;
   final VoidCallback onContinue;
-  final VoidCallback onBack; // Added this parameter
+  final VoidCallback onBack;
 
   const SignupNameStep({
     super.key,
     required this.firstNameController,
     required this.lastNameController,
     required this.onContinue,
-    required this.onBack, // Made required
+    required this.onBack,
   });
 
   @override
@@ -36,7 +36,7 @@ class SignupNameStep extends StatelessWidget {
         // Progress Indicator
         Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
-          child: SignupProgress(currentStep: 1, totalSteps: 4),
+          child: SignupProgress(currentStep: 1, totalSteps: 5),
         ),
         const SizedBox(height: 24),
 

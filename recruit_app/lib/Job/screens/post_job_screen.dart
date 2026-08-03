@@ -6,9 +6,6 @@ import 'package:recruit_app/SignIn-Up/controller/authController.dart';
 import 'package:recruit_app/Utils/Color/app_color.dart';
 import 'package:recruit_app/Utils/Fonts/app_fonts.dart';
 
-/// LinkedIn-style "Post a job" flow. Single scrolling form (LinkedIn splits
-/// this across a few steps — collapsed to one screen with clear sections
-/// here since Astra's job volume doesn't need the wizard treatment yet).
 class PostJobScreen extends StatefulWidget {
   const PostJobScreen({super.key});
 
@@ -346,7 +343,7 @@ class _PostJobScreenState extends State<PostJobScreen> {
               controller: _externalUrlController,
               decoration: const InputDecoration(
                 labelText: 'External apply URL (optional)',
-                hintText: 'Leave blank to use Astra\'s built-in Apply flow',
+                hintText: 'Leave blank to use Recruiter\'s built-in Apply flow',
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.url,

@@ -1,6 +1,7 @@
 // lib/services/api_service.dart
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:http/http.dart';
 import 'package:recruit_app/SignIn-Up/controller/authController.dart';
 import 'package:recruit_app/Utils/Config/api_config.dart';
 
@@ -80,6 +81,32 @@ class ApiService {
     }
   }
 
+  // Generic PATCH request
+  static Future<http.Response> patch(
+    String endpoint, {
+    Map<String, dynamic>? body,
+    bool requiresAuth = true,
+  }) async {
+    try {
+      final url = Uri.parse('$_baseUrl$endpoint');
+      final headers = await _getHeaders(requiresAuth);
+
+      print('📤 PATCH: $url');
+      print('📦 Body: $body');
+      final response = await http.patch(
+        url,
+        headers: headers,
+        body: body != null ? json.encode(body) : null,
+      );
+      print('📥 Response: ${response.statusCode}');
+
+      return response;
+    } catch (e) {
+      print('❌ PATCH Error: $e');
+      rethrow;
+    }
+  }
+
   // Generic DELETE request
   static Future<http.Response> delete(
     String endpoint, {
@@ -96,6 +123,43 @@ class ApiService {
       return response;
     } catch (e) {
       print('❌ DELETE Error: $e');
+      rethrow;
+    }
+  }
+
+  // NEW: Multipart/form-data POST request for file uploads
+  static Future<http.StreamedResponse> postMultipart(
+    String endpoint, {
+    required Map<String, String> fields,
+    required List<MultipartFile> files,
+    bool requiresAuth = true,
+  }) async {
+    try {
+      final url = Uri.parse('$_baseUrl$endpoint');
+      final request = http.MultipartRequest('POST', url);
+
+      // Add headers
+      final headers = await _getHeaders(requiresAuth);
+      request.headers.addAll(headers);
+
+      // Add fields
+      request.fields.addAll(fields);
+
+      // Add files
+      for (final file in files) {
+        request.files.add(file);
+      }
+
+      print('📤 Multipart POST: $url');
+      print('📦 Fields: ${request.fields}');
+      print('📎 Files: ${files.length}');
+
+      final response = await request.send();
+      print('📥 Response: ${response.statusCode}');
+
+      return response;
+    } catch (e) {
+      print('❌ Multipart POST Error: $e');
       rethrow;
     }
   }

@@ -1,5 +1,5 @@
-// lib/models/auth_response.dart (no changes needed here)
-import 'package:recruit_app/SignIn-Up/model/auth_data.dart';
+// lib/SignIn-Up/model/auth_response.dart
+import 'auth_data.dart';
 
 class AuthResponse {
   final bool success;
@@ -21,5 +21,14 @@ class AuthResponse {
       data: json['data'] != null ? AuthData.fromJson(json['data']) : null,
       error: json['error'],
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'success': success,
+      'message': message,
+      'data': data?.toJson(),
+      'error': error,
+    };
   }
 }

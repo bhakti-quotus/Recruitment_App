@@ -2,13 +2,14 @@
 import 'package:flutter/material.dart';
 import 'package:recruit_app/Utils/Color/app_color.dart';
 import 'package:recruit_app/Utils/Fonts/app_fonts.dart';
+import 'signup_progress.dart';
 
 class SignupProfessionalStep extends StatelessWidget {
   final TextEditingController titleController;
   final TextEditingController companyController;
   final TextEditingController industryController;
   final VoidCallback onComplete;
-  final VoidCallback onBack; // Added this parameter
+  final VoidCallback onBack;
 
   const SignupProfessionalStep({
     super.key,
@@ -16,7 +17,7 @@ class SignupProfessionalStep extends StatelessWidget {
     required this.companyController,
     required this.industryController,
     required this.onComplete,
-    required this.onBack, // Made required
+    required this.onBack,
   });
 
   @override
@@ -33,6 +34,13 @@ class SignupProfessionalStep extends StatelessWidget {
           constraints: const BoxConstraints(),
         ),
         const SizedBox(height: 8),
+
+        // Progress Indicator
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: SignupProgress(currentStep: 3, totalSteps: 5),
+        ),
+        const SizedBox(height: 24),
 
         Text(
           'Professional Details',
@@ -220,7 +228,7 @@ class SignupProfessionalStep extends StatelessWidget {
               minimumSize: const Size(double.infinity, 52),
             ),
             child: Text(
-              'Complete Signup',
+              'Continue',
               style: AppFontStyles.button.copyWith(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,

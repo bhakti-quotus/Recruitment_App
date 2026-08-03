@@ -286,6 +286,57 @@ class JobController {
     return model.data?.jobs ?? [];
   }
 
+  // lib/Job/controller/job_controller.dart
+
+  static Future<JobActionResponse> fetchJobsWithFilters(
+    Map<String, String> filters,
+  ) async {
+    try {
+      print('🔵 [fetchJobsWithFilters] Fetching jobs with filters: $filters');
+
+      // Build query string
+      final queryParams = filters.entries
+          .where((e) => e.value.isNotEmpty)
+          .map(
+            (e) =>
+                '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}',
+          )
+          .join('&');
+
+      final url = queryParams.isNotEmpty ? '/jobs?$queryParams' : '/jobs';
+      print('  - URL: $url');
+
+      final response = await ApiService.get(url, requiresAuth: false);
+      print('🟢 [fetchJobsWithFilters] Status: ${response.statusCode}');
+
+      final Map<String, dynamic> responseData = json.decode(response.body);
+
+      if (response.statusCode == 200) {
+        final jobs = responseData['data']?['jobs'];
+        print(
+          '🟢 [fetchJobsWithFilters] Found ${jobs?.length ?? 0} filtered jobs',
+        );
+        return JobActionResponse(
+          success: true,
+          message: 'Fetched filtered jobs',
+          data: responseData['data'],
+        );
+      } else {
+        return JobActionResponse(
+          success: false,
+          message: 'Failed to load jobs',
+          error: responseData['error'] ?? 'Unknown error occurred',
+        );
+      }
+    } catch (e) {
+      print('❌ [fetchJobsWithFilters] Error: $e');
+      return JobActionResponse(
+        success: false,
+        message: 'Network error',
+        error: e.toString(),
+      );
+    }
+  }
   // ============================================================
   // FUTURE ENDPOINTS (To be implemented)
   // ============================================================
