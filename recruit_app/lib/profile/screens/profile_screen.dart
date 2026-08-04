@@ -207,10 +207,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         actions: [
           _navIcon(Icons.home_rounded, 'Home', selected: true),
-          _navIcon(Icons.people_alt_rounded, 'My Network'),
+          // _navIcon(Icons.people_alt_rounded, 'My Network'),
           _navIcon(Icons.work_rounded, 'Jobs'),
-          _navIcon(Icons.chat_bubble_rounded, 'Messaging'),
-          _navIcon(Icons.notifications_rounded, 'Notifications', badge: 3),
+          // _navIcon(Icons.chat_bubble_rounded, 'Messaging'),
+          // _navIcon(Icons.notifications_rounded, 'Notifications', badge: 3),
           const SizedBox(width: 8),
           Padding(
             padding: const EdgeInsets.only(right: 12),
@@ -1270,17 +1270,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'aramco',
+                  'Recruiter Insights',
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  "${_user?.firstName ?? ''}, get the latest on aramco News, Jobs, and More!",
+                  "${_user?.firstName ?? 'User'}, get the latest on Recruiter Insights, Jobs, and More!",
                   style: const TextStyle(fontSize: 13),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  "${_user?.firstName ?? ''}, stay informed on aramco stories and news",
+                  "${_user?.firstName ?? 'User'}, stay informed on Recruiter Insights stories and news",
                   style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                 ),
                 const SizedBox(height: 10),
